@@ -10,6 +10,7 @@
 #include "WidgetCostMap.h"
 #include "WidgetDynamic.h"
 #include "obstacle_detector_node.h"
+#include "dufomapnode.h"
 #include "rgbd_camera.h"
 #include "quadbike_controller.h"
 #include "livoxsdk.h"
@@ -56,7 +57,8 @@ private:
     quadbike_controller * controller;
     LivoxSDK * SDK;
     TcpServer * Server;
-    ObstacleDetectorNode * NodeDetector;
+    //ObstacleDetectorNode * NodeDetector;
+    DufomapNode * NodeDetector;
 
     Ui::MainWindow *ui;
     QStackedWidget * stackedWidget;

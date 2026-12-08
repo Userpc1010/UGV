@@ -123,3 +123,8 @@ unix:!macx: LIBS += -L$$OUT_PWD/../lidar_obstacle_detector/ -llidar_obstacle_det
 
 INCLUDEPATH += $$PWD/../lidar_obstacle_detector
 DEPENDPATH += $$PWD/../lidar_obstacle_detector
+
+unix:!macx: LIBS += -L$$OUT_PWD/../dufomapnode/ -ldufomapnode
+
+INCLUDEPATH += $$PWD/../dufomapnode
+DEPENDPATH += $$PWD/../dufomapnode

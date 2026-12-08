@@ -19,7 +19,8 @@ MainWindow::MainWindow(QWidget *parent) :
   std::string config_path = "/home/sencis/build-UGV-Desktop-Debug/FAST-LIO2/MID360_config.json";
 
   thread_MDetector = new QThread(this);
-  NodeDetector = new ObstacleDetectorNode(nullptr);
+  //NodeDetector = new ObstacleDetectorNode(nullptr);
+  NodeDetector = new DufomapNode(nullptr);
   NodeDetector->moveToThread(thread_MDetector);
   thread_MDetector->start(QThread::HighPriority);
 
@@ -48,7 +49,6 @@ MainWindow::MainWindow(QWidget *parent) :
   stackedWidget->addWidget(widgetLidar);
   stackedWidget->addWidget(widgetDynamic);
   stackedWidget->addWidget(widgetCostMap);
-
 
   stackedWidget->setFocusPolicy(Qt::StrongFocus);
   widgetLidar->setFocusPolicy(Qt::StrongFocus);
@@ -162,11 +162,9 @@ MainWindow::MainWindow(QWidget *parent) :
 
     connect(this, SIGNAL(ModeChanged(uint8_t)),                                                                                                  controller, SLOT(onModeChanged(uint8_t)));
 
-    connect(this, SIGNAL(WindowState(uint8_t)),                                                                                                  &SDK->Node, SLOT(WindowState(uint8_t)));
+//    connect(this, SIGNAL(WindowState(uint8_t)),                                                                                                  &SDK->Node, SLOT(WindowState(uint8_t)));
 
     connect(this, SIGNAL(WindowState(uint8_t)),                                                                                                  NodeDetector, SLOT(WindowState(uint8_t)));
-
-
 }
 
 MainWindow::~MainWindow()

@@ -53,17 +53,30 @@ struct ObstacleDetectorNode::Impl {
 
     static lidar_obstacle_detector::PipelineConfig makeConfig(
         lidar_obstacle_detector::PipelineConfig c) {
-        c.occupancy.enabled = false;   // для замены M-detector не нужно
-        c.preprocess.remove_ego = false; // MID-360 на ровере установлен на башне и свой корпус не видит
-        c.ground.sensor_height = 0.70f;  // MID-360 на ровере
-        c.preprocess.voxel_size = 0.1f;
+        c.occupancy.enabled = false;
+        c.preprocess.remove_ego = false;
+
+        // 1. Геометрия установки
+        c.ground.sensor_height = 0.70f;
+
+        // 2. Разреженный паттерн сканирования Mid-360
+        c.preprocess.voxel_size = 0.10f;
+        c.cluster.min_size = 6;
+        c.cluster.range_gain = 0.04f;
+        c.cluster.tolerance = 0.50f;
+        c.cluster.object_max_length = 8.0f;
+        c.cluster.object_max_width = 4.0f;
+
+        // 3. Фильтр Калмана для резких маневров
+//        c.tracker.accel_noise = 3.5f;
+//        c.tracker.meas_noise = 0.25f;
+//        c.tracker.min_hits = 2;
+//        c.tracker.max_age = 0.6f;
+
         c.tracker.accel_noise = 0.5f;
         c.tracker.meas_noise = 0.5f;
         c.tracker.min_hits = 3;
         c.tracker.max_age = 1.0f;
-        c.cluster.min_size = 20;
-        c.cluster.object_max_length = 8.0f;
-        c.cluster.object_max_width = 4.0f;
         return c;
     }
 };
@@ -180,8 +193,10 @@ void ObstacleDetectorNode::onPointCloud(const float* body_pcl, uint32_t size_pcl
         impl_->dyn_guard_ = false;
     }
 
-    impl_->stead_data_ = new float[3 * size_pcl];
-    impl_->dyn_data_   = new float[3 * size_pcl];
+    impl_->stead_data_  = new float[3 * size_pcl];
+    impl_->stead_guard_ = true;
+    impl_->dyn_data_    = new float[3 * size_pcl];
+    impl_->dyn_guard_   = true;
     impl_->stead_size_ = 0;
     impl_->dyn_size_   = 0;
 
@@ -222,9 +237,6 @@ void ObstacleDetectorNode::onPointCloud(const float* body_pcl, uint32_t size_pcl
                        << "%"
                        << " window=" << int(state_windosw);
     }
-
-    impl_->stead_guard_ = impl_->stead_size_ > 0;
-    impl_->dyn_guard_   = impl_->dyn_size_   > 0;
 
     // 6. Эмиссия (те же сигнатуры, что у MDetectorNode)
     emit staticPointsReady(impl_->stead_data_, impl_->stead_size_,
