@@ -129,8 +129,6 @@ void DufomapNode::onPointCloud(const float* body_pcl, uint32_t size_pcl,
         return;
     }
 
-    qDebug() << "[DufomapNode] cloud size after filter:" << cloud.size();
-
     // Интеграция с таймером
     QElapsedTimer timer;
     timer.start();
@@ -140,16 +138,6 @@ void DufomapNode::onPointCloud(const float* body_pcl, uint32_t size_pcl,
     for (auto& p : cloud) {
         if (impl_->map->seenFree(p)) free_count++;
     }
-    qDebug() << "[DufomapNode] free voxels:" << free_count << "of" << cloud.size();
-
-    // Проверяем, есть ли вообще SEEN_FREE воксели в карте
-    qDebug() << "[DufomapNode] map size:" << impl_->map->size();  // если есть метод size()
-
-    int seen_free_count = 0;
-    for (auto node : impl_->map->query(ufo::pred::SeenFree())) {
-        seen_free_count++;
-    }
-    qDebug() << "[DufomapNode] SEEN_FREE nodes in map:" << seen_free_count;
 
     double integration_ms = timer.nsecsElapsed() / 1e6;
     impl_->total_integration_ms += integration_ms;

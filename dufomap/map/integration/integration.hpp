@@ -142,9 +142,6 @@ void insertPointCloud(Map& map, Cloud<P...> points, Point sensor_origin,
 	// Ray cast to get misses (free space)
 	params.timing[5].start();
 	auto misses = impl::getMisses(map, std::move(ic), sensor_origin, params);
-
-        std::cout << "[insertPointCloud] misses size:" << misses.size();  // ← добавить
-
 	params.timing[5].stop();
 
 	// Wait until all hits has been inserted

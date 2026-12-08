@@ -9,6 +9,8 @@ QMAKE_CXXFLAGS += -std=c++20
 QMAKE_CXXFLAGS += -O3
 QMAKE_CXXFLAGS += -fopenmp
 QMAKE_LFLAGS   += -fopenmp
+DEFINES += UFO_PARALLEL
+LIBS += -ltbb
 LIBS += -fopenmp
 
 INCLUDEPATH += /usr/include/eigen3
